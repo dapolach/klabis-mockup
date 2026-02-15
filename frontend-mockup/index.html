@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Členský portál - Orientační klub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --topo-brown: #8B6F47;
+            --topo-dark: #2C2416;
+            --forest-green: #2F5233;
+            --moss-green: #4A7C59;
+            --trail-green: #2D5016;
+            --urgent-amber: #D4761A;
+            --paper-cream: #F8F5ED;
+            --contour-line: rgba(139, 111, 71, 0.15);
+            --shadow-depth: rgba(44, 36, 22, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--paper-cream);
+            color: var(--topo-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Topographic background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, var(--contour-line) 1px, transparent 1px),
+                radial-gradient(circle at 80% 70%, var(--contour-line) 1px, transparent 1px),
+                radial-gradient(circle at 40% 80%, var(--contour-line) 1px, transparent 1px);
+            background-size: 800px 800px, 600px 600px, 700px 700px;
+            background-position: 0 0, 300px 200px, 100px 400px;
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Animated contour lines */
+        @keyframes contourFlow {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.08;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.05);
+                opacity: 0.12;
+            }
+        }
+
+        .contour-decoration {
+            position: absolute;
+            width: 100%;
+            height: 300px;
+            border: 2px solid var(--topo-brown);
+            border-radius: 50%;
+            opacity: 0.08;
+            pointer-events: none;
+            animation: contourFlow 8s ease-in-out infinite;
+        }
+
+        .contour-1 {
+            top: -100px;
+            left: -20%;
+            animation-delay: 0s;
+        }
+
+        .contour-2 {
+            top: 200px;
+            right: -30%;
+            width: 80%;
+            animation-delay: 2s;
+        }
+
+        .contour-3 {
+            bottom: -50px;
+            left: 10%;
+            width: 60%;
+            animation-delay: 4s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 3rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--topo-brown);
+            position: relative;
+        }
+
+        .header-top::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: var(--forest-green);
+            animation: expandLine 0.8s ease-out 0.3s backwards;
+        }
+
+        @keyframes expandLine {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100px;
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .compass-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--forest-green), var(--moss-green));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow-depth);
+            animation: rotate 20s linear infinite;
+            position: relative;
+        }
+
+        .compass-icon::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 20px solid white;
+            top: 8px;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            color: var(--topo-dark);
+            text-transform: uppercase;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--topo-dark);
+        }
+
+        .user-role {
+            font-size: 0.9rem;
+            color: var(--topo-brown);
+            font-weight: 300;
+        }
+
+        .greeting {
+            font-size: 1.1rem;
+            color: var(--topo-brown);
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Main Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            color: var(--topo-dark);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--forest-green);
+            transform: rotate(45deg);
+        }
+
+        /* Event Filters */
+        .event-filters {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 16px var(--shadow-depth);
+            animation: slideInLeft 0.6s ease-out backwards;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            color: var(--topo-brown);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .filter-input, .filter-select {
+            padding: 0.75rem;
+            border: 2px solid rgba(139, 111, 71, 0.2);
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            background: white;
+            color: var(--topo-dark);
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--forest-green);
+        }
+
+        .filter-checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+        }
+
+        .filter-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--forest-green);
+        }
+
+        .filter-checkbox-label {
+            font-size: 0.9rem;
+            color: var(--topo-dark);
+            cursor: pointer;
+        }
+
+        .type-filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .type-filter-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid rgba(139, 111, 71, 0.2);
+            background: white;
+            color: var(--topo-dark);
+            border-radius: 6px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .type-filter-btn:hover {
+            border-color: var(--forest-green);
+        }
+
+        .type-filter-btn.active {
+            background: linear-gradient(135deg, var(--forest-green), var(--moss-green));
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Event Cards */
+        .events-section {
+            animation-delay: 0.3s;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 16px var(--shadow-depth);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.6s ease-out backwards;
+            cursor: pointer;
+        }
+
+        .event-card:nth-child(2) { animation-delay: 0.1s; }
+        .event-card:nth-child(3) { animation-delay: 0.2s; }
+        .event-card:nth-child(4) { animation-delay: 0.3s; }
+        .event-card:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(44, 36, 22, 0.15);
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(180deg, var(--forest-green), var(--moss-green));
+        }
+
+        .event-card.urgent::before {
+            background: var(--urgent-amber);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .event-name {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            color: var(--topo-dark);
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-type {
+            font-size: 0.85rem;
+            color: var(--topo-brown);
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .deadline-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .deadline-badge.urgent {
+            background: var(--urgent-amber);
+            color: white;
+            animation: urgentPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes urgentPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 8px rgba(230, 57, 70, 0);
+            }
+        }
+
+        .deadline-badge.warning {
+            background: var(--moss-green);
+            color: white;
+        }
+
+        .deadline-badge.ok {
+            background: rgba(45, 80, 22, 0.1);
+            color: var(--trail-green);
+        }
+
+        .event-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(139, 111, 71, 0.2);
+        }
+
+        .event-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--topo-brown);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: var(--topo-dark);
+            font-weight: 400;
+        }
+
+        .detail-value.highlighted {
+            color: var(--forest-green);
+            font-weight: 600;
+        }
+
+        .register-button {
+            margin-top: 1rem;
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, var(--forest-green), var(--moss-green));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(47, 82, 51, 0.3);
+        }
+
+        .register-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(47, 82, 51, 0.4);
+        }
+
+        .register-button:active {
+            transform: translateY(0);
+        }
+
+        .unregister-button {
+            margin-top: 1rem;
+            padding: 0.75rem 2rem;
+            background: white;
+            color: var(--urgent-amber);
+            border: 2px solid var(--urgent-amber);
+            border-radius: 6px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(212, 118, 26, 0.2);
+        }
+
+        .unregister-button:hover {
+            background: var(--urgent-amber);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 118, 26, 0.4);
+        }
+
+        .unregister-button:active {
+            transform: translateY(0);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(44, 36, 22, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            background: var(--paper-cream);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 12px 48px rgba(44, 36, 22, 0.3);
+            position: relative;
+            animation: slideInDown 0.4s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--topo-brown);
+            position: relative;
+        }
+
+        .modal-header::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 80px;
+            height: 3px;
+            background: var(--forest-green);
+        }
+
+        .modal-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            color: var(--topo-dark);
+            text-transform: uppercase;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: var(--topo-brown);
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--urgent-amber);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--topo-brown);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid rgba(139, 111, 71, 0.2);
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            background: white;
+            color: var(--topo-dark);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--forest-green);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(139, 111, 71, 0.05);
+            border-radius: 6px;
+        }
+
+        .form-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--forest-green);
+        }
+
+        .form-checkbox-label {
+            font-size: 0.95rem;
+            color: var(--topo-dark);
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-primary {
+            flex: 1;
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, var(--forest-green), var(--moss-green));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(47, 82, 51, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(47, 82, 51, 0.4);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 0.75rem 2rem;
+            background: white;
+            color: var(--topo-dark);
+            border: 2px solid var(--topo-brown);
+            border-radius: 6px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-secondary:hover {
+            background: var(--topo-brown);
+            color: white;
+        }
+
+        /* Event Detail Modal */
+        .event-info-section {
+            margin-bottom: 2rem;
+        }
+
+        .event-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .event-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .members-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid var(--forest-green);
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: var(--topo-dark);
+        }
+
+        .member-category {
+            font-size: 0.85rem;
+            color: var(--topo-brown);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .categories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .category-badge {
+            padding: 0.5rem 1rem;
+            background: rgba(139, 111, 71, 0.1);
+            color: var(--topo-brown);
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* My Next Event Sidebar */
+        .my-event-section {
+            animation-delay: 0.5s;
+        }
+
+        .my-event-card {
+            background: linear-gradient(135deg, var(--trail-green), var(--topo-dark));
+            border-radius: 12px;
+            padding: 2rem;
+            color: white;
+            box-shadow: 0 8px 24px rgba(44, 36, 22, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: slideInRight 0.8s ease-out 0.5s backwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .my-event-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: shimmer 6s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, 20px); }
+        }
+
+        .my-event-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .my-event-name {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .my-event-type {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .countdown {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .countdown-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+        }
+
+        .countdown-value {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .my-event-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .my-event-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            backdrop-filter: blur(5px);
+        }
+
+        .my-detail-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .my-detail-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .checkpoint-marker {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: var(--forest-green);
+            transform: rotate(45deg);
+            margin-right: 0.5rem;
+        }
+
+        /* Club News Section */
+        .news-section {
+            margin-top: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.6s backwards;
+        }
+
+        .news-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px var(--shadow-depth);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--moss-green);
+        }
+
+        .news-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(44, 36, 22, 0.15);
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .news-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.3rem;
+            color: var(--topo-dark);
+            letter-spacing: 0.5px;
+        }
+
+        .news-date {
+            font-size: 0.8rem;
+            color: var(--topo-brown);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .news-excerpt {
+            font-size: 0.95rem;
+            color: var(--topo-dark);
+            line-height: 1.6;
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.7s backwards;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px var(--shadow-depth);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            color: var(--forest-green);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--topo-brown);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Status indicators */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-indicator.registered {
+            background: rgba(45, 80, 22, 0.15);
+            color: var(--trail-green);
+        }
+
+        .status-indicator.not-registered {
+            background: rgba(139, 111, 71, 0.15);
+            color: var(--topo-brown);
+        }
+
+        .status-indicator::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .event-details {
+                grid-template-columns: 1fr;
+            }
+
+            .event-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .type-filter-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contour-decoration contour-1"></div>
+    <div class="contour-decoration contour-2"></div>
+    <div class="contour-decoration contour-3"></div>
+
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <div class="compass-icon">N</div>
+                    <h1>Členský portál</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-name">Martin Novák</div>
+                    <div class="user-role">Člen klubu</div>
+                </div>
+            </div>
+            <div class="greeting">Vítej zpět! Připraven na další dobrodružství?</div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="events-section">
+                <h2 class="section-title">Uzavírání přihlášek</h2>
+
+                <!-- Event Filters -->
+                <div class="event-filters">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label class="filter-label">Hledat závody</label>
+                            <input type="text" class="filter-input" id="searchInput" placeholder="Hledat podle názvu...">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Typ závodu</label>
+                            <div class="type-filter-buttons">
+                                <button class="type-filter-btn active" data-type="all">Vše</button>
+                                <button class="type-filter-btn" data-type="race">Závod</button>
+                                <button class="type-filter-btn" data-type="training">Trénink</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label class="filter-label">Datum od</label>
+                            <input type="date" class="filter-input" id="dateFrom">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Datum do</label>
+                            <input type="date" class="filter-input" id="dateTo">
+                        </div>
+                    </div>
+                    <div class="filter-row">
+                        <div class="filter-checkbox-group">
+                            <input type="checkbox" class="filter-checkbox" id="myRegistrations">
+                            <label class="filter-checkbox-label" for="myRegistrations">Zobrazit jen moje přihlášky</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Cards -->
+                <div id="eventsList">
+                    <div class="event-card urgent"
+                         data-event-type="race"
+                         data-event-date="2026-02-17"
+                         data-registered="false"
+                         data-event-id="1"
+                         data-has-transport="true"
+                         data-has-accommodation="false"
+                         data-deadline-date="2026-02-14">
+                        <div class="event-header">
+                            <div>
+                                <h3 class="event-name">Spring Forest Sprint</h3>
+                                <div class="event-type">Sprint Race</div>
+                            </div>
+                            <div class="deadline-badge urgent">Dnes!</div>
+                        </div>
+                        <div class="event-details">
+                            <div class="event-detail">
+                                <span class="detail-label">Datum závodu</span>
+                                <span class="detail-value">17. 2. 2026</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Uzávěrka přihlášek</span>
+                                <span class="detail-value highlighted">14. 2., 23:59</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Místo</span>
+                                <span class="detail-value">Stromovka Park</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Stav</span>
+                                <span class="status-indicator not-registered">Nepřihlášen</span>
+                            </div>
+                        </div>
+                        <button class="register-button" onclick="openRegistrationModal(event, 1)">Přihlásit se</button>
+                    </div>
+
+                    <div class="event-card urgent"
+                         data-event-type="training"
+                         data-event-date="2026-02-21"
+                         data-registered="false"
+                         data-event-id="2"
+                         data-has-transport="true"
+                         data-has-accommodation="true"
+                         data-deadline-date="2026-02-15">
+                        <div class="event-header">
+                            <div>
+                                <h3 class="event-name">Weekend Training Camp</h3>
+                                <div class="event-type">Training</div>
+                            </div>
+                            <div class="deadline-badge urgent">Zítra</div>
+                        </div>
+                        <div class="event-details">
+                            <div class="event-detail">
+                                <span class="detail-label">Datum závodu</span>
+                                <span class="detail-value">21.-23. 2. 2026</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Uzávěrka přihlášek</span>
+                                <span class="detail-value highlighted">15. 2., 18:00</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Místo</span>
+                                <span class="detail-value">Šumava Mountains</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Stav</span>
+                                <span class="status-indicator not-registered">Nepřihlášen</span>
+                            </div>
+                        </div>
+                        <button class="register-button" onclick="openRegistrationModal(event, 2)">Přihlásit se</button>
+                    </div>
+
+                    <div class="event-card"
+                         data-event-type="race"
+                         data-event-date="2026-02-24"
+                         data-registered="true"
+                         data-event-id="3"
+                         data-has-transport="false"
+                         data-has-accommodation="false"
+                         data-deadline-date="2026-02-17">
+                        <div class="event-header">
+                            <div>
+                                <h3 class="event-name">City Night Orienteering</h3>
+                                <div class="event-type">Night Race</div>
+                            </div>
+                            <div class="deadline-badge warning">3 dny</div>
+                        </div>
+                        <div class="event-details">
+                            <div class="event-detail">
+                                <span class="detail-label">Datum závodu</span>
+                                <span class="detail-value">24. 2. 2026</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Uzávěrka přihlášek</span>
+                                <span class="detail-value">17. 2., 23:59</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Místo</span>
+                                <span class="detail-value">Prague Old Town</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Stav</span>
+                                <span class="status-indicator registered">Přihlášen</span>
+                            </div>
+                        </div>
+                        <button class="unregister-button" onclick="openUnregisterModal(event, 3)">Odhlásit se</button>
+                    </div>
+
+                    <div class="event-card"
+                         data-event-type="race"
+                         data-event-date="2026-03-01"
+                         data-registered="false"
+                         data-event-id="4"
+                         data-has-transport="true"
+                         data-has-accommodation="false"
+                         data-deadline-date="2026-02-21">
+                        <div class="event-header">
+                            <div>
+                                <h3 class="event-name">Regional Championship</h3>
+                                <div class="event-type">Championship Race</div>
+                            </div>
+                            <div class="deadline-badge ok">7 dní</div>
+                        </div>
+                        <div class="event-details">
+                            <div class="event-detail">
+                                <span class="detail-label">Datum závodu</span>
+                                <span class="detail-value">1. 3. 2026</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Uzávěrka přihlášek</span>
+                                <span class="detail-value">21. 2., 23:59</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Místo</span>
+                                <span class="detail-value">Divoká Šárka</span>
+                            </div>
+                            <div class="event-detail">
+                                <span class="detail-label">Stav</span>
+                                <span class="status-indicator not-registered">Nepřihlášen</span>
+                            </div>
+                        </div>
+                        <button class="register-button" onclick="openRegistrationModal(event, 4)">Přihlásit se</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="my-event-section">
+                <h2 class="section-title">Můj další závod</h2>
+
+                <div class="my-event-card" onclick="openEventDetailModal(0)">
+                    <div class="my-event-label"><span class="checkpoint-marker"></span>Jsi přihlášen</div>
+                    <h3 class="my-event-name">Middle Distance Classic</h3>
+                    <div class="my-event-type">Classic Distance Race</div>
+
+                    <div class="countdown">
+                        <div class="countdown-label">Závod začíná za</div>
+                        <div class="countdown-value">2 dny</div>
+                    </div>
+
+                    <div class="my-event-details">
+                        <div class="my-event-detail">
+                            <span class="my-detail-label">Datum a čas</span>
+                            <span class="my-detail-value">16. 2., 10:00</span>
+                        </div>
+                        <div class="my-event-detail">
+                            <span class="my-detail-label">Místo</span>
+                            <span class="my-detail-value">Křivoklát Forest</span>
+                        </div>
+                        <div class="my-event-detail">
+                            <span class="my-detail-label">Kategorie</span>
+                            <span class="my-detail-value">M21</span>
+                        </div>
+                        <div class="my-event-detail">
+                            <span class="my-detail-label">Čas startu</span>
+                            <span class="my-detail-value">10:45</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Club News Section -->
+                <div class="news-section">
+                    <h2 class="section-title">Novinky klubu</h2>
+                    <div class="news-grid">
+                        <div class="news-card">
+                            <div class="news-header">
+                                <h3 class="news-title">Nový tréninkový rozvrh</h3>
+                                <span class="news-date">12. 2.</span>
+                            </div>
+                            <p class="news-excerpt">Úterní večerní tréninky nyní začínají v 18:00. Přidejte se ke Stromovce na technické cvičení a vytrvalostní přípravu.</p>
+                        </div>
+                        <div class="news-card">
+                            <div class="news-header">
+                                <h3 class="news-title">Výsledky mistrovství</h3>
+                                <span class="news-date">10. 2.</span>
+                            </div>
+                            <p class="news-excerpt">Gratulujeme všem členům, kteří závodili v krajském šampionátu! Zvláštní uznání Janě Svobodové za vítězství v W21.</p>
+                        </div>
+                        <div class="news-card">
+                            <div class="news-header">
+                                <h3 class="news-title">Prodej vybavení</h3>
+                                <span class="news-date">8. 2.</span>
+                            </div>
+                            <p class="news-excerpt">Prodej klubového vybavení tuto sobotu. Kompasy, SI čipy a tréninkové pomůcky za zvýhodněné ceny.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Přihláška na závod</h2>
+                <button class="modal-close" onclick="closeRegistrationModal()">&times;</button>
+            </div>
+            <form id="registrationForm" onsubmit="submitRegistration(event)">
+                <div class="form-group">
+                    <label class="form-label">Číslo SI čipu</label>
+                    <input type="text" class="form-input" value="2045891" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kategorie</label>
+                    <select class="form-select" required>
+                        <option value="">Vyber kategorii...</option>
+                        <option value="M21">M21 - Muži 21+</option>
+                        <option value="M35">M35 - Muži 35+</option>
+                        <option value="M45">M45 - Muži 45+</option>
+                        <option value="M55">M55 - Muži 55+</option>
+                        <option value="W21">W21 - Ženy 21+</option>
+                        <option value="W35">W35 - Ženy 35+</option>
+                        <option value="W45">W45 - Ženy 45+</option>
+                        <option value="W55">W55 - Ženy 55+</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Poznámka (volitelné)</label>
+                    <textarea class="form-textarea" placeholder="Jakékoli speciální požadavky nebo poznámky..."></textarea>
+                </div>
+                <div class="form-group" id="transportOption">
+                    <div class="form-checkbox-group">
+                        <input type="checkbox" class="form-checkbox" id="wantTransport">
+                        <label class="form-checkbox-label" for="wantTransport">Chci společnou dopravu</label>
+                    </div>
+                </div>
+                <div class="form-group" id="accommodationOption">
+                    <div class="form-checkbox-group">
+                        <input type="checkbox" class="form-checkbox" id="wantAccommodation">
+                        <label class="form-checkbox-label" for="wantAccommodation">Chci společné ubytování</label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeRegistrationModal()">Zrušit</button>
+                    <button type="submit" class="btn-primary">Odeslat přihlášku</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div id="eventDetailModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="eventDetailTitle">Detail závodu</h2>
+                <button class="modal-close" onclick="closeEventDetailModal()">&times;</button>
+            </div>
+            <div class="event-info-section">
+                <div class="event-info-grid">
+                    <div class="event-info-item">
+                        <span class="detail-label">Datum závodu</span>
+                        <span class="detail-value" id="eventDetailDate">-</span>
+                    </div>
+                    <div class="event-info-item">
+                        <span class="detail-label">Místo</span>
+                        <span class="detail-value" id="eventDetailLocation">-</span>
+                    </div>
+                    <div class="event-info-item">
+                        <span class="detail-label">Typ závodu</span>
+                        <span class="detail-value" id="eventDetailType">-</span>
+                    </div>
+                    <div class="event-info-item">
+                        <span class="detail-label">Přihlášení členové</span>
+                        <span class="detail-value" id="eventDetailCount">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Dostupné kategorie</label>
+                <div class="categories-list" id="categoriesList">
+                    <span class="category-badge">M21</span>
+                    <span class="category-badge">M35</span>
+                    <span class="category-badge">M45</span>
+                    <span class="category-badge">W21</span>
+                    <span class="category-badge">W35</span>
+                    <span class="category-badge">W45</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Přihlášení členové klubu</label>
+                <ul class="members-list" id="membersList">
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-primary" onclick="closeEventDetailModal()">Zavřít</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unregister Confirmation Modal -->
+    <div id="unregisterModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Odhlášení z závodu</h2>
+                <button class="modal-close" onclick="closeUnregisterModal()">&times;</button>
+            </div>
+            <div class="event-info-section">
+                <p style="font-size: 1.1rem; color: var(--topo-dark); line-height: 1.8; margin-bottom: 2rem;">
+                    Opravdu se chcete odhlásit z této události?
+                </p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeUnregisterModal()">Ne</button>
+                <button type="button" class="unregister-button" onclick="confirmUnregister()">Ano</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Event data
+        const eventDetails = {
+            0: {
+                name: "Middle Distance Classic",
+                date: "Feb 16, 2026",
+                location: "Křivoklát Forest",
+                type: "Classic Distance Race",
+                categories: ["M21", "M35", "M45", "M55", "W21", "W35", "W45"],
+                members: [
+                    { name: "Jana Svobodová", category: "W21" },
+                    { name: "Petr Dvořák", category: "M35" },
+                    { name: "Tomáš Král", category: "M21" },
+                    { name: "Eva Malá", category: "W35" },
+                    { name: "Jiří Procházka", category: "M45" },
+                    { name: "Lenka Nováková", category: "W21" }
+                ]
+            },
+            1: {
+                name: "Spring Forest Sprint",
+                date: "Feb 17, 2026",
+                location: "Stromovka Park",
+                type: "Sprint Race",
+                categories: ["M21", "M35", "M45", "W21", "W35"],
+                members: [
+                    { name: "Pavel Černý", category: "M35" },
+                    { name: "Kateřina Horáková", category: "W21" },
+                    { name: "Martin Veselý", category: "M21" },
+                    { name: "Lucie Kadlecová", category: "W35" },
+                    { name: "Ondřej Bureš", category: "M21" }
+                ]
+            },
+            2: {
+                name: "Weekend Training Camp",
+                date: "Feb 21-23, 2026",
+                location: "Šumava Mountains",
+                type: "Training",
+                categories: ["All levels welcome"],
+                members: [
+                    { name: "Jakub Němec", category: "M21" },
+                    { name: "Veronika Kolářová", category: "W21" },
+                    { name: "Daniel Moravec", category: "M35" },
+                    { name: "Michaela Marková", category: "W35" },
+                    { name: "Filip Beneš", category: "M21" },
+                    { name: "Barbora Pokorná", category: "W21" },
+                    { name: "Jan Kučera", category: "M45" }
+                ]
+            },
+            3: {
+                name: "City Night Orienteering",
+                date: "Feb 24, 2026",
+                location: "Prague Old Town",
+                type: "Night Race",
+                categories: ["M21", "M35", "W21", "W35"],
+                members: [
+                    { name: "Martin Novák", category: "M21" },
+                    { name: "Simona Růžičková", category: "W21" },
+                    { name: "Radek Svoboda", category: "M35" },
+                    { name: "Petra Dvořáková", category: "W35" },
+                    { name: "Michal Šťastný", category: "M21" }
+                ]
+            },
+            4: {
+                name: "Regional Championship",
+                date: "Mar 1, 2026",
+                location: "Divoká Šárka",
+                type: "Championship Race",
+                categories: ["M21", "M35", "M45", "M55", "W21", "W35", "W45", "W55"],
+                members: [
+                    { name: "Tomáš Novotný", category: "M21" },
+                    { name: "Hana Jelínková", category: "W35" },
+                    { name: "Lukáš Kopecký", category: "M35" },
+                    { name: "Kristýna Fialová", category: "W21" },
+                    { name: "Vlastimil Čech", category: "M45" },
+                    { name: "Monika Urbanová", category: "W45" }
+                ]
+            }
+        };
+
+        // Registration Modal
+        function openRegistrationModal(event, eventId) {
+            event.stopPropagation();
+            const modal = document.getElementById('registrationModal');
+            const eventCard = document.querySelector(`[data-event-id="${eventId}"]`);
+            const hasTransport = eventCard.dataset.hasTransport === 'true';
+            const hasAccommodation = eventCard.dataset.hasAccommodation === 'true';
+
+            document.getElementById('transportOption').style.display = hasTransport ? 'block' : 'none';
+            document.getElementById('accommodationOption').style.display = hasAccommodation ? 'block' : 'none';
+
+            modal.classList.add('active');
+        }
+
+        function closeRegistrationModal() {
+            document.getElementById('registrationModal').classList.remove('active');
+            document.getElementById('registrationForm').reset();
+            document.querySelector('.form-input').value = '2045891';
+        }
+
+        function submitRegistration(event) {
+            event.preventDefault();
+            alert('Přihláška úspěšně odeslána!');
+            closeRegistrationModal();
+        }
+
+        // Event Detail Modal
+        function openEventDetailModal(eventId) {
+            const event = eventDetails[eventId];
+            if (!event) return;
+
+            document.getElementById('eventDetailTitle').textContent = event.name;
+            document.getElementById('eventDetailDate').textContent = event.date;
+            document.getElementById('eventDetailLocation').textContent = event.location;
+            document.getElementById('eventDetailType').textContent = event.type;
+            document.getElementById('eventDetailCount').textContent = event.members.length;
+
+            const categoriesList = document.getElementById('categoriesList');
+            categoriesList.textContent = '';
+            event.categories.forEach(cat => {
+                const badge = document.createElement('span');
+                badge.className = 'category-badge';
+                badge.textContent = cat;
+                categoriesList.appendChild(badge);
+            });
+
+            const membersList = document.getElementById('membersList');
+            membersList.textContent = '';
+            event.members.forEach(member => {
+                const li = document.createElement('li');
+                li.className = 'member-item';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'member-name';
+                nameSpan.textContent = member.name;
+
+                const categorySpan = document.createElement('span');
+                categorySpan.className = 'member-category';
+                categorySpan.textContent = member.category;
+
+                li.appendChild(nameSpan);
+                li.appendChild(categorySpan);
+                membersList.appendChild(li);
+            });
+
+            document.getElementById('eventDetailModal').classList.add('active');
+        }
+
+        function closeEventDetailModal() {
+            document.getElementById('eventDetailModal').classList.remove('active');
+        }
+
+        // Event cards click to open detail
+        document.querySelectorAll('.event-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('register-button')) {
+                    const eventId = this.dataset.eventId;
+                    if (eventId) {
+                        openEventDetailModal(eventId);
+                    }
+                }
+            });
+        });
+
+        // Filters
+        let currentTypeFilter = 'all';
+
+        document.querySelectorAll('.type-filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.type-filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentTypeFilter = this.dataset.type;
+                filterEvents();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', filterEvents);
+        document.getElementById('dateFrom').addEventListener('change', filterEvents);
+        document.getElementById('dateTo').addEventListener('change', filterEvents);
+        document.getElementById('myRegistrations').addEventListener('change', filterEvents);
+
+        function filterEvents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const myRegistrations = document.getElementById('myRegistrations').checked;
+
+            document.querySelectorAll('.event-card').forEach(card => {
+                const eventName = card.querySelector('.event-name').textContent.toLowerCase();
+                const eventType = card.dataset.eventType;
+                const eventDate = card.dataset.eventDate;
+                const isRegistered = card.dataset.registered === 'true';
+
+                let show = true;
+
+                if (searchTerm && !eventName.includes(searchTerm)) {
+                    show = false;
+                }
+
+                if (currentTypeFilter !== 'all') {
+                    if (currentTypeFilter === 'race' && eventType === 'training') {
+                        show = false;
+                    } else if (currentTypeFilter === 'training' && eventType === 'race') {
+                        show = false;
+                    }
+                }
+
+                if (dateFrom && eventDate < dateFrom) {
+                    show = false;
+                }
+
+                if (dateTo && eventDate > dateTo) {
+                    show = false;
+                }
+
+                if (myRegistrations && !isRegistered) {
+                    show = false;
+                }
+
+                card.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // Unregister functionality
+        let currentUnregisterEventId = null;
+
+        function openUnregisterModal(event, eventId) {
+            event.stopPropagation();
+            currentUnregisterEventId = eventId;
+            document.getElementById('unregisterModal').classList.add('active');
+        }
+
+        function closeUnregisterModal() {
+            document.getElementById('unregisterModal').classList.remove('active');
+            currentUnregisterEventId = null;
+        }
+
+        function confirmUnregister() {
+            if (currentUnregisterEventId !== null) {
+                const eventCard = document.querySelector(`[data-event-id="${currentUnregisterEventId}"]`);
+
+                // Update the card to show unregistered status
+                eventCard.dataset.registered = 'false';
+
+                // Update status indicator
+                const statusIndicator = eventCard.querySelector('.status-indicator');
+                statusIndicator.classList.remove('registered');
+                statusIndicator.classList.add('not-registered');
+                statusIndicator.textContent = 'Nepřihlášen';
+
+                // Replace unregister button with register button
+                const unregisterButton = eventCard.querySelector('.unregister-button');
+                const registerButton = document.createElement('button');
+                registerButton.className = 'register-button';
+                registerButton.textContent = 'Přihlásit se';
+                registerButton.onclick = function(e) {
+                    openRegistrationModal(e, currentUnregisterEventId);
+                };
+                unregisterButton.parentNode.replaceChild(registerButton, unregisterButton);
+
+                // Close modal and show success message
+                closeUnregisterModal();
+                alert('Úspěšně odhlášeno');
+            }
+        }
+
+        // Initialize buttons based on registration status and deadline
+        function initializeEventButtons() {
+            const today = new Date('2026-02-14'); // Current date
+
+            document.querySelectorAll('.event-card').forEach(card => {
+                const isRegistered = card.dataset.registered === 'true';
+                const deadlineDate = card.dataset.deadlineDate;
+                const eventId = card.dataset.eventId;
+
+                // Only show unregister button if:
+                // 1. User is registered
+                // 2. Deadline hasn't passed yet
+                if (isRegistered && deadlineDate) {
+                    const deadline = new Date(deadlineDate);
+                    const canUnregister = deadline >= today;
+
+                    // If can unregister and button doesn't exist yet, add it
+                    if (canUnregister && !card.querySelector('.unregister-button') && !card.querySelector('.register-button')) {
+                        const buttonContainer = card.querySelector('.event-details').parentNode;
+                        const unregisterButton = document.createElement('button');
+                        unregisterButton.className = 'unregister-button';
+                        unregisterButton.textContent = 'Odhlásit se';
+                        unregisterButton.onclick = function(e) {
+                            openUnregisterModal(e, eventId);
+                        };
+                        buttonContainer.appendChild(unregisterButton);
+                    }
+                }
+            });
+        }
+
+        // Run initialization on page load
+        initializeEventButtons();
+    </script>
+</body>
+</html>
